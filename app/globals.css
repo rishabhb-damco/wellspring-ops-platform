@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --surface-3: #e7e9ee;
+  --border: #e2e5ea;
+  --border-strong: #d1d6de;
+  --ink: #0f1720;
+  --ink-soft: #5b6472;
+  --ink-faint: #8992a0;
+  --brand: #a9791f;
+  --brand-600: #8a6318;
+  --brand-soft: #f5ecd6;
+  --info: #2563eb;
+  --info-soft: #e6eefd;
+  --success: #16a34a;
+  --success-soft: #e3f6e9;
+  --warning: #d97706;
+  --warning-soft: #fdf1de;
+  --danger: #dc2626;
+  --danger-soft: #fbe6e5;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0b0e13;
+  --surface: #12161d;
+  --surface-2: #171c24;
+  --surface-3: #1d232c;
+  --border: #232a35;
+  --border-strong: #2d3542;
+  --ink: #e7eaef;
+  --ink-soft: #9aa4b2;
+  --ink-faint: #6b7483;
+  --brand: #dcb968;
+  --brand-600: #e8c880;
+  --brand-soft: #2c2716;
+  --info: #5b9bff;
+  --info-soft: #122036;
+  --success: #4ade80;
+  --success-soft: #0f2519;
+  --warning: #fbbf24;
+  --warning-soft: #2b2110;
+  --danger: #f87171;
+  --danger-soft: #2c1616;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-brand: var(--brand);
+  --color-brand-600: var(--brand-600);
+  --color-brand-soft: var(--brand-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-feature-settings: "tnum" 1;
+}
+
+::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+}
