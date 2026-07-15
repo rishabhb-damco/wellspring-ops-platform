@@ -29,7 +29,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ leadId: s
   const router = useRouter();
   const { data: lead, isLoading } = useLead(leadId);
   const { data: activities } = useLeadActivities(leadId);
-  const updateStage = useUpdateLeadStage(leadId);
+  const updateStage = useUpdateLeadStage();
   const [notes] = useState<string[]>([]);
 
   if (isLoading) {
@@ -82,7 +82,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ leadId: s
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {PIPELINE_STAGES.map((s) => (
-                  <DropdownMenuItem key={s.id} onSelect={() => updateStage.mutate({ stage: s.id })}>
+                  <DropdownMenuItem key={s.id} onSelect={() => updateStage.mutate({ leadId, stage: s.id })}>
                     {s.label}
                   </DropdownMenuItem>
                 ))}

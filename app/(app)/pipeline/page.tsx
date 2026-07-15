@@ -7,12 +7,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
 import { KanbanCard } from "@/features/leads/components/kanban-card";
 import { useLeads } from "@/features/leads/hooks/use-leads";
-import { useMoveLeadStage } from "@/features/leads/hooks/use-update-lead-stage";
+import { useUpdateLeadStage } from "@/features/leads/hooks/use-update-lead-stage";
 import { PIPELINE_STAGES } from "@/constants/pipeline-stages";
 
 export default function PipelineBoardPage() {
   const { data: leads, isLoading, isError, refetch } = useLeads();
-  const moveStage = useMoveLeadStage();
+  const moveStage = useUpdateLeadStage();
   const router = useRouter();
 
   return (
@@ -70,7 +70,7 @@ export default function PipelineBoardPage() {
                   <p className="text-[11.5px] text-ink-faint px-1 py-4 text-center">No leads</p>
                 )}
                 {stageLeads.map((lead) => (
-                  <KanbanCard key={lead.id} lead={lead} onDragStart={() => {}} />
+                  <KanbanCard key={lead.id} lead={lead} />
                 ))}
               </div>
             );
