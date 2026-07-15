@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { KpiCard } from "@/components/shared/kpi-card";
@@ -9,6 +10,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
 import { LeaderboardBars } from "@/components/charts/leaderboard-bars";
 import { useTasks, useCompleteTask } from "@/features/tasks/hooks/use-tasks";
 import { computeStaffWorkload } from "@/lib/mock/derived";
@@ -59,8 +61,12 @@ function TaskRow({ task }: { task: Task }) {
 }
 
 export default function TasksPage() {
-  const { data: tasks, isLoading } = useTasks();
+  const { data: tasks, isLoading, isError, refetch } = useTasks();
   const workload = computeStaffWorkload();
+
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
 
   if (isLoading || !tasks) {
     return (
@@ -79,7 +85,10 @@ export default function TasksPage() {
         title="Tasks"
         subtitle={`${tasks.filter((t) => t.status !== "completed").length} open across the team`}
         actions={
-          <Button size="sm">
+          <Button
+            size="sm"
+            onClick={() => toast.info("A task-creation form isn't built in this MVP yet — tasks are seeded from mock data and automation rules.")}
+          >
             <Plus className="h-4 w-4" /> New Task
           </Button>
         }

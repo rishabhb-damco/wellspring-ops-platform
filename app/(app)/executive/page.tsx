@@ -1,11 +1,13 @@
 "use client";
 
+import { toast } from "sonner";
 import { Download, AlertTriangle } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { KpiCard } from "@/components/shared/kpi-card";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
 import { LeaderboardBars } from "@/components/charts/leaderboard-bars";
 import { useExecutiveOverview } from "@/features/dashboard/hooks/use-dashboard";
 import { Users, Percent, CalendarCheck, Briefcase } from "lucide-react";
@@ -24,7 +26,11 @@ const BOTTLENECKS = [
 ];
 
 export default function ExecutivePage() {
-  const { data, isLoading } = useExecutiveOverview();
+  const { data, isLoading, isError, refetch } = useExecutiveOverview();
+
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
 
   if (isLoading || !data) {
     return <Skeleton className="h-96 w-full" />;
@@ -36,7 +42,11 @@ export default function ExecutivePage() {
         title="Executive Overview"
         subtitle="Q2 2026 · Troy & Clinton Township"
         actions={
-          <Button variant="secondary" size="sm">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => toast.info("Board export isn't wired to a backend in this MVP build.")}
+          >
             <Download className="h-4 w-4" /> Board Export
           </Button>
         }
