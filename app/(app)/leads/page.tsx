@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Search, Download, Plus } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
@@ -69,7 +69,10 @@ const columns: ColumnDef<Lead, unknown>[] = [
 ];
 
 export default function LeadsPage() {
-  const [search, setSearch] = React.useState("");
+  const searchParams = useSearchParams();
+  // Seeds from ?q= so the topbar's global search (and any other future deep link)
+  // lands here pre-filled instead of on a blank, silently-ignored search box.
+  const [search, setSearch] = React.useState(() => searchParams.get("q") ?? "");
   const { data: leads, isLoading, isError, refetch } = useLeads({ search: search || undefined });
   const router = useRouter();
 

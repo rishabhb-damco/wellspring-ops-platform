@@ -1,15 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { MoreVertical } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { MoreVertical, Settings, LogOut } from "lucide-react";
+import { toast } from "sonner";
 import { NAV_ITEMS } from "@/constants/nav";
 import { Avatar } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const mobileNavOpen = useUIStore((s) => s.mobileNavOpen);
   const closeMobileNav = useUIStore((s) => s.closeMobileNav);
 
@@ -72,7 +80,26 @@ export function Sidebar() {
             <p className="text-[12.6px] font-semibold truncate">Sarah Jennings</p>
             <p className="text-[11px] text-ink-faint truncate">Intake Coordinator</p>
           </div>
-          <MoreVertical className="h-4 w-4 text-ink-faint ml-auto shrink-0" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label="Account menu"
+                className="ml-auto shrink-0 rounded p-1 text-ink-faint hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => router.push("/settings")}>
+                <Settings className="h-3.5 w-3.5" /> Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => toast.info("Sign-out isn't wired to real auth in this MVP build.")}
+              >
+                <LogOut className="h-3.5 w-3.5" /> Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </aside>
     </>

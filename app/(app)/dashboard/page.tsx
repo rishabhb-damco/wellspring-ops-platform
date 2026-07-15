@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { toast } from "sonner";
 import { Users, CalendarCheck, AlertTriangle, Clock, Percent, DollarSign, Download } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { KpiCard } from "@/components/shared/kpi-card";
@@ -8,12 +10,22 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
-import { TrendChart } from "@/components/charts/trend-chart";
-import { DonutChart } from "@/components/charts/donut-chart";
 import { FunnelBars } from "@/components/charts/funnel-bars";
 import { useDashboardOverview } from "@/features/dashboard/hooks/use-dashboard";
 import { useTasks, useCompleteTask } from "@/features/tasks/hooks/use-tasks";
 import { formatRelativeTime } from "@/lib/utils";
+import { LEADS } from "@/lib/mock/leads";
+
+const TrendChart = dynamic(() => import("@/components/charts/trend-chart").then((m) => m.TrendChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[200px] w-full" />,
+});
+const DonutChart = dynamic(() => import("@/components/charts/donut-chart").then((m) => m.DonutChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[110px] w-full" />,
+});
+
+const firstDuplicate = LEADS.find((l) => l.isDuplicateOf);
 
 const SOURCE_COLORS: Record<string, string> = {
   "Google Ads": "var(--info)",
@@ -36,7 +48,11 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle="Troy & Clinton Township · connected to live mock pipeline data"
         actions={
-          <Button variant="secondary" size="sm">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => toast.info("Export isn't wired to a backend in this MVP build.")}
+          >
             <Download className="h-4 w-4" /> Export
           </Button>
         }
@@ -153,13 +169,20 @@ export default function DashboardPage() {
                     <p className="text-[11px] text-ink-faint">No contact in 26 hours</p>
                   </div>
                 </div>
-                <div className="flex gap-2.5">
-                  <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[12.6px] font-semibold">Possible duplicate detected</p>
-                    <p className="text-[11px] text-ink-faint">Review in the Duplicates queue</p>
+                {firstDuplicate && (
+                  <div className="flex gap-2.5">
+                    <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[12.6px] font-semibold">Possible duplicate detected</p>
+                      <Link
+                        href={`/leads/${firstDuplicate.id}/merge`}
+                        className="text-[11px] text-brand-600 font-semibold hover:underline"
+                      >
+                        Review {firstDuplicate.displayId} merge →
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="flex gap-2.5">
                   <AlertTriangle className="h-4 w-4 text-danger shrink-0 mt-0.5" />
                   <div>
