@@ -1,23 +1,47 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
+import { toast } from "sonner";
 import { Download } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
 import { FunnelBars } from "@/components/charts/funnel-bars";
 import { LeaderboardBars } from "@/components/charts/leaderboard-bars";
-import { DonutChart } from "@/components/charts/donut-chart";
-import { TrendChart } from "@/components/charts/trend-chart";
 import { useReportsOverview } from "@/features/dashboard/hooks/use-dashboard";
 import { cn } from "@/lib/utils";
 
-const REPORT_CHIPS = ["Conversion", "Referral Sources", "Insurance", "Provider Performance", "Weekly Trends"];
+// Recharts is the single heaviest dependency any of these pages pull in — deferring
+// it to its own chunk (loaded only once these components are actually about to
+// render) keeps it off this route's initial JS payload.
+const DonutChart = dynamic(() => import("@/components/charts/donut-chart").then((m) => m.DonutChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[110px] w-full" />,
+});
+const TrendChart = dynamic(() => import("@/components/charts/trend-chart").then((m) => m.TrendChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[200px] w-full" />,
+});
+
+const REPORT_SECTIONS = [
+  { id: "conversion", label: "Conversion" },
+  { id: "referral", label: "Referral Sources" },
+  { id: "insurance", label: "Insurance" },
+  { id: "provider", label: "Provider Performance" },
+  { id: "trend", label: "Weekly Trends" },
+];
 
 export default function ReportsPage() {
-  const [active, setActive] = React.useState(REPORT_CHIPS[0]);
-  const { data, isLoading } = useReportsOverview();
+  const [active, setActive] = React.useState(REPORT_SECTIONS[0].id);
+  const { data, isLoading, isError, refetch } = useReportsOverview();
+
+  const jumpTo = (id: string) => {
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div>
@@ -25,35 +49,41 @@ export default function ReportsPage() {
         title="Reports"
         subtitle="Jun 14 – Jul 13, 2026"
         actions={
-          <Button variant="secondary" size="sm">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => toast.info("PDF export isn't wired to a backend in this MVP build.")}
+          >
             <Download className="h-4 w-4" /> Export PDF
           </Button>
         }
       />
 
       <div className="flex flex-wrap gap-1.5 mb-4">
-        {REPORT_CHIPS.map((c) => (
+        {REPORT_SECTIONS.map((s) => (
           <button
-            key={c}
-            onClick={() => setActive(c)}
+            key={s.id}
+            onClick={() => jumpTo(s.id)}
             className={cn(
               "rounded-md border px-2.5 py-1.5 text-xs font-semibold",
-              active === c
+              active === s.id
                 ? "border-brand bg-brand-soft text-brand-600"
                 : "border-border-strong bg-surface text-ink-soft hover:bg-surface-2"
             )}
           >
-            {c}
+            {s.label}
           </button>
         ))}
       </div>
 
-      {isLoading || !data ? (
-        <Skeleton className="h-96 w-full" />
-      ) : (
+      {isError && <ErrorState onRetry={() => refetch()} />}
+
+      {isLoading && !isError && <Skeleton className="h-96 w-full" />}
+
+      {data && (
         <div className="flex flex-col gap-4">
           <div className="grid md:grid-cols-2 gap-4">
-            <Card>
+            <Card id="conversion" className="scroll-mt-4">
               <CardHeader>
                 <CardTitle>Conversion Funnel</CardTitle>
               </CardHeader>
@@ -61,7 +91,7 @@ export default function ReportsPage() {
                 <FunnelBars data={data.funnel} />
               </div>
             </Card>
-            <Card>
+            <Card id="referral" className="scroll-mt-4">
               <CardHeader>
                 <CardTitle>Referral Source Performance</CardTitle>
               </CardHeader>
@@ -78,7 +108,7 @@ export default function ReportsPage() {
             </Card>
           </div>
           <div className="grid md:grid-cols-2 gap-4">
-            <Card>
+            <Card id="insurance" className="scroll-mt-4">
               <CardHeader>
                 <CardTitle>Insurance Mix</CardTitle>
               </CardHeader>
@@ -92,7 +122,7 @@ export default function ReportsPage() {
                 />
               </div>
             </Card>
-            <Card>
+            <Card id="provider" className="scroll-mt-4">
               <CardHeader>
                 <CardTitle>Provider Performance</CardTitle>
               </CardHeader>
@@ -108,7 +138,7 @@ export default function ReportsPage() {
               </div>
             </Card>
           </div>
-          <Card>
+          <Card id="trend" className="scroll-mt-4">
             <CardHeader>
               <CardTitle>Weekly Trend — Leads vs. Scheduling</CardTitle>
             </CardHeader>
